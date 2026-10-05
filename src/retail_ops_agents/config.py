@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     neo4j_password: SecretStr = SecretStr("retail-neo4j")
     redis_url: str = "redis://localhost:6379/0"
     mcp_server_url: str = "http://localhost:8001/mcp"
+    mcp_bind_host: str = "127.0.0.1"
+    mcp_port: int = 8001
     api_url: str = "http://localhost:8000"
 
     data_dir: Path = Path("data")
