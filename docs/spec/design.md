@@ -256,6 +256,7 @@ group, which leads with a different model family from the `large` tier.
 
 Unit tests run without services: models are replaced by a scripted router,
 MCP tools by in-process fakes, Redis by `fakeredis`, the checkpointer by
-`InMemorySaver`. `tests/scripted_router.py` and `tests/chat_fakes.py` hold
-the scripted router and the assembled fake chat service. Tests that need Postgres, Neo4j, or the MCP server over
+`InMemorySaver`. `tests/scripted_router.py`, `tests/agent_fakes.py`, and
+`tests/chat_fakes.py` hold the scripted router, the fake tools and index, and
+the assembled fake chat service. Tests that need Postgres, Neo4j, or the MCP server over
 HTTP are marked `integration`.
