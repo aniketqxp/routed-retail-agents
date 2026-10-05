@@ -38,12 +38,12 @@ One task per commit. Each task lists the requirements it satisfies.
 - [x] T-21 In-process metrics aggregates (REQ-06)
 - [x] T-22 Chat service turn pipeline (REQ-06, REQ-10, REQ-12, REQ-13, REQ-14)
 - [x] T-23 FastAPI app: `/chat`, `/threads/{id}`, `/metrics` (REQ-06, REQ-11)
-- [ ] T-24 Streamlit dashboard (REQ-20)
+- [x] T-24 Streamlit dashboard (REQ-20)
 
 ## Evaluation
-- [ ] T-25 Golden set and loader (REQ-18)
-- [ ] T-26 Deterministic metrics and LLM judges (REQ-18)
-- [ ] T-27 Evaluation runner, baseline comparison, and report (REQ-18, REQ-19, NFR-02)
+- [x] T-25 Golden set and loader (REQ-18)
+- [x] T-26 Deterministic metrics and LLM judges (REQ-18)
+- [x] T-27 Evaluation runner, baseline comparison, and report (REQ-18, REQ-19, NFR-02)
 
 ## Wrap-up
 - [ ] T-28 Verify model IDs against provider APIs and record results (REQ-08)
