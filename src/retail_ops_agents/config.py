@@ -1,0 +1,51 @@
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+RoutingMode = Literal["routed", "baseline"]
+
+
+class Settings(BaseSettings):
+    """Runtime configuration, read from the environment and an optional .env file."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    postgres_dsn: str = "postgresql://retail:retail@localhost:5432/retail"
+    postgres_readonly_dsn: str = "postgresql://retail_ro:retail_ro@localhost:5432/retail"
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: SecretStr = SecretStr("retail-neo4j")
+    redis_url: str = "redis://localhost:6379/0"
+    mcp_server_url: str = "http://localhost:8001/mcp"
+    api_url: str = "http://localhost:8000"
+
+    data_dir: Path = Path("data")
+    results_dir: Path = Path("results")
+    traces_dir: Path = Path("traces")
+    chroma_path: Path = Path(".chroma")
+    models_config_path: Path = Path("models.yaml")
+
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    retrieval_top_k: int = 4
+    routing_mode: RoutingMode = "routed"
+    max_tool_iterations: int = 4
+    history_window: int = 6
+    cache_ttl_seconds: int = 3600
+
+    langfuse_public_key: SecretStr | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
+
+    log_level: str = "INFO"
+
+    @property
+    def langfuse_enabled(self) -> bool:
+        return self.langfuse_public_key is not None and self.langfuse_secret_key is not None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
