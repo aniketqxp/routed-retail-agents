@@ -45,7 +45,9 @@ class Settings(BaseSettings):
 
     @property
     def langfuse_enabled(self) -> bool:
-        return self.langfuse_public_key is not None and self.langfuse_secret_key is not None
+        # An env template with blank values yields empty secrets, not None.
+        keys = (self.langfuse_public_key, self.langfuse_secret_key)
+        return all(key is not None and key.get_secret_value() for key in keys)
 
 
 @lru_cache

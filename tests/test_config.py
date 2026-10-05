@@ -20,3 +20,11 @@ def test_langfuse_is_disabled_without_both_keys(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-test")
 
     assert Settings(_env_file=None).langfuse_enabled is False
+
+
+def test_langfuse_is_disabled_when_keys_are_blank(monkeypatch: pytest.MonkeyPatch) -> None:
+    """REQ-17: an unfilled env template does not select the Langfuse tracer."""
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "")
+
+    assert Settings(_env_file=None).langfuse_enabled is False
