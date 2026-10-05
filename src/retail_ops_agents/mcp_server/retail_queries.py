@@ -28,7 +28,7 @@ def _sales_statement(group_by: SalesGrouping) -> str:
         JOIN retail.products p ON p.sku = s.sku
         WHERE (%(store_id)s::text IS NULL OR s.store_id = %(store_id)s)
           AND (%(sku)s::text IS NULL OR s.sku = %(sku)s)
-          AND (%(category)s::text IS NULL OR p.category = %(category)s)
+          AND (%(category)s::text IS NULL OR lower(p.category) = lower(%(category)s))
           AND (%(start_date)s::date IS NULL OR s.sale_date >= %(start_date)s)
           AND (%(end_date)s::date IS NULL OR s.sale_date <= %(end_date)s)
         GROUP BY group_key
