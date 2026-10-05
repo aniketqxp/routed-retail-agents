@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import chromadb
-from sentence_transformers import SentenceTransformer
 
 from retail_ops_agents.retrieval.policy_chunks import PolicyChunk
 
@@ -13,6 +12,10 @@ class PolicyIndex:
 
     def __init__(self, chroma_path: Path, embedding_model: str) -> None:
         self._client = chromadb.PersistentClient(path=str(chroma_path))
+        # Imported here because it loads torch, which costs seconds and several hundred
+        # megabytes that processes importing this module without an index should not pay.
+        from sentence_transformers import SentenceTransformer
+
         self._encoder = SentenceTransformer(embedding_model)
 
     def _embed(self, texts: list[str]) -> list[list[float]]:
