@@ -1,0 +1,33 @@
+# Model chains per group. The first entry is primary; later entries are tried in
+# order when the earlier ones fail or are rate limited. Entries whose provider
+# has no key (or no OLLAMA_API_BASE) are skipped at startup.
+# Prices come from LiteLLM's pricing map unless overridden here (USD per million tokens).
+
+tiers:
+  small:
+    - model: groq/openai/gpt-oss-20b
+      params: {reasoning_effort: low}
+    - model: gemini/gemini-3.1-flash-lite
+    - model: ollama_chat/llama3.2:3b
+      input_cost_per_million: 0
+      output_cost_per_million: 0
+  large:
+    - model: gemini/gemini-3.8-flash
+    - model: groq/openai/gpt-oss-120b
+      params: {reasoning_effort: low}
+    - model: ollama_chat/qwen2.5:7b
+      input_cost_per_million: 0
+      output_cost_per_million: 0
+
+# The judge leads with a different family from the large answering model.
+judge:
+  - model: groq/openai/gpt-oss-120b
+    params: {reasoning_effort: low}
+  - model: gemini/gemini-3.8-flash
+
+max_output_tokens: 1024
+
+retry:
+  num_retries: 3
+  timeout_seconds: 60
+  cooldown_seconds: 20

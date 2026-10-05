@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     history_window: int = 6
     cache_ttl_seconds: int = 3600
 
+    groq_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    ollama_api_base: str | None = None
+
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
