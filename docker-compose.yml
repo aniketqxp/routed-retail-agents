@@ -1,0 +1,122 @@
+name: retail-ops-agents
+
+x-app: &app
+  build: .
+  image: retail-ops-agents:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    POSTGRES_DSN: postgresql://retail:retail@postgres:5432/retail
+    POSTGRES_READONLY_DSN: postgresql://retail_ro:retail_ro@postgres:5432/retail
+    NEO4J_URI: bolt://neo4j:7687
+    REDIS_URL: redis://redis:6379/0
+    MCP_SERVER_URL: http://mcp:8001/mcp
+    API_URL: http://api:8000
+    CHROMA_PATH: /var/lib/chroma
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: retail
+      POSTGRES_PASSWORD: retail
+      POSTGRES_DB: retail
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retail -d retail"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/retail-neo4j
+    ports:
+      - "${NEO4J_HTTP_PORT:-7474}:7474"
+      - "${NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:7474 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  seed:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - python scripts/seed_postgres.py && python scripts/seed_neo4j.py && python scripts/ingest_policies.py
+    volumes:
+      - chroma-data:/var/lib/chroma
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+
+  mcp:
+    <<: *app
+    command: ["python", "-m", "retail_ops_agents.mcp_server.server"]
+    ports:
+      - "${MCP_PORT:-8001}:8001"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8001), 2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    command: ["uvicorn", "retail_ops_agents.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - chroma-data:/var/lib/chroma
+      - ./results:/app/results
+      - ./traces:/app/traces
+    depends_on:
+      mcp:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/metrics', timeout=2)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  dashboard:
+    <<: *app
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    ports:
+      - "${DASHBOARD_PORT:-8501}:8501"
+    volumes:
+      - ./results:/app/results
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  neo4j-data:
+  chroma-data:
