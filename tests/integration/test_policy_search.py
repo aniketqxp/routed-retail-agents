@@ -1,16 +1,24 @@
+from __future__ import annotations
+
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from retail_ops_agents.config import get_settings
 from retail_ops_agents.retrieval.policy_chunks import load_policy_chunks
-from retail_ops_agents.retrieval.policy_index import PolicyIndex
+
+if TYPE_CHECKING:
+    from retail_ops_agents.retrieval.policy_index import PolicyIndex
 
 pytestmark = pytest.mark.integration
 
 
 @pytest.fixture(scope="module")
 def index(tmp_path_factory: pytest.TempPathFactory) -> PolicyIndex:
+    # Imported here so collecting the unit suite does not load torch.
+    from retail_ops_agents.retrieval.policy_index import PolicyIndex
+
     policy_index = PolicyIndex(tmp_path_factory.mktemp("chroma"), get_settings().embedding_model)
     policy_index.rebuild(load_policy_chunks(Path("data/policies")))
     return policy_index
