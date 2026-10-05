@@ -55,3 +55,18 @@ async def test_unreachable_redis_is_a_logged_miss(caplog: pytest.LogCaptureFixtu
 
     assert hit is None
     assert "serving uncached" in caplog.text
+
+
+async def test_clear_removes_cached_responses_and_leaves_other_keys() -> None:
+    """REQ-18: an evaluation run starts from an empty response cache."""
+    client = FakeAsyncRedis()
+    cache = ResponseCache(client, ttl_seconds=60)
+    key = cache_key("q", "analyst", None, "routed")
+    await cache.set(key, "{}")
+    await client.set("unrelated", "kept")
+
+    removed = await cache.clear()
+
+    assert removed == 1
+    assert await cache.get(key) is None
+    assert await client.get("unrelated") == b"kept"

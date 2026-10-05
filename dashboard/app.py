@@ -6,22 +6,12 @@ import httpx
 import streamlit as st
 
 from retail_ops_agents.config import get_settings
+from retail_ops_agents.evaluation.report import METRIC_ROWS
 
 SETTINGS = get_settings()
 STORES = ["S01", "S02", "S03", "S04", "S05", "S06"]
 # A compound question runs several model calls in sequence on free-tier endpoints.
 REQUEST_TIMEOUT_SECONDS = 180.0
-METRIC_ROWS = [
-    ("Correctness", "correctness", "{:.2f}"),
-    ("Groundedness", "groundedness", "{:.2f}"),
-    ("Tool-call accuracy", "tool_call_accuracy", "{:.2f}"),
-    ("Completion rate", "completion_rate", "{:.2f}"),
-    ("p50 latency (ms)", "latency_p50_ms", "{:.0f}"),
-    ("p95 latency (ms)", "latency_p95_ms", "{:.0f}"),
-    ("Avg tokens per query", "avg_tokens", "{:.0f}"),
-    ("Cost per query (USD)", "cost_per_query_usd", "{:.6f}"),
-    ("Cache hit rate (replay)", "cache_hit_rate", "{:.2f}"),
-]
 
 
 def send_message(message: str, role: str, store_id: str | None, mode: str) -> dict[str, Any]:

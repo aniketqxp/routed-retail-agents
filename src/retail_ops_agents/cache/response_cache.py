@@ -46,3 +46,10 @@ class ResponseCache:
             await self._client.set(key, payload, ex=self._ttl_seconds)
         except RedisError as error:
             logger.warning("response cache write failed: %s", error)
+
+    async def clear(self) -> int:
+        """Delete every cached response and return how many were removed."""
+        keys = [key async for key in self._client.scan_iter(match=f"{KEY_PREFIX}*")]
+        if keys:
+            await self._client.delete(*keys)
+        return len(keys)

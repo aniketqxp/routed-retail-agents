@@ -67,7 +67,7 @@ class ChatService:
     ) -> None:
         self._graph = graph
         self._tracer = tracer
-        self._cache = cache
+        self.cache = cache
         self._profiles = profiles
         self._injection = injection
         self.metrics = metrics
@@ -151,7 +151,7 @@ class ChatService:
         # Only a thread's first message is cacheable: later answers depend on history.
         first_message = not snapshot.values.get("messages")
         key = cache_key(message, str(turn.identity.role), turn.identity.store_id, turn.mode)
-        if first_message and (payload := await self._cache.get(key)) is not None:
+        if first_message and (payload := await self.cache.get(key)) is not None:
             cached = ChatResponse.model_validate_json(payload)
             # The exchange is written to the thread so that a follow-up has history.
             await self._graph.aupdate_state(
@@ -180,7 +180,7 @@ class ChatService:
             sources=state["sources"],
         )
         if first_message and response.completed:
-            await self._cache.set(key, response.model_dump_json())
+            await self.cache.set(key, response.model_dump_json())
         return response
 
     async def thread_messages(self, thread_id: str) -> list[ThreadMessage] | None:

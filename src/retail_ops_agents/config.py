@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     max_tool_iterations: int = 4
     history_window: int = 6
     cache_ttl_seconds: int = 3600
+    # Spacing between evaluation turns, to stay under free-tier requests per minute.
+    eval_pause_seconds: float = 2.0
 
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
