@@ -26,19 +26,21 @@ async def run_policy_agent(
     with deps.tracer.observation(RETRIEVAL_TOOL, "tool", step.task) as observation:
         # Embedding the query is CPU-bound; keep it off the event loop.
         chunks = await asyncio.to_thread(deps.search_policies, step.task, deps.retrieval_top_k)
-        observation.record(output=[f"{chunk.source}#{chunk.section}" for chunk in chunks])
+        excerpts = "\n\n".join(f"[{chunk.source}] {chunk.text}" for chunk in chunks)
+        observation.record(output=excerpts)
+    # The excerpts are stored as the tool output so that evaluation can check the
+    # answer against exactly what the model was shown.
     retrieval = ToolCallRecord(
         agent="policy_agent",
         tool=RETRIEVAL_TOOL,
         arguments={"query": step.task, "k": deps.retrieval_top_k},
         ok=True,
-        output="\n".join(f"{chunk.source}#{chunk.section}" for chunk in chunks),
+        output=excerpts,
         duration_ms=(time.perf_counter() - started) * 1000,
     )
 
     task = task_with_prior_results(step, prior)
     decision = await deps.classifier.assign_tier(step.task, step="policy_agent", mode=turn.mode)
-    excerpts = "\n\n".join(f"[{chunk.source}] {chunk.text}" for chunk in chunks)
     messages = [
         {
             "role": "system",
@@ -61,5 +63,4 @@ async def run_policy_agent(
         tool_calls=[retrieval],
         model_calls=[*classifier_calls, reply.record],
         sources=[Source(source=chunk.source, section=chunk.section) for chunk in chunks],
-        contexts=[chunk.text for chunk in chunks],
     )

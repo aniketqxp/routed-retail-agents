@@ -39,7 +39,6 @@ def turn_input(message: str) -> dict[str, Any]:
         "step_results": None,
         "tool_calls": None,
         "sources": None,
-        "contexts": None,
         "model_calls": None,
     }
 
@@ -72,7 +71,6 @@ def build_graph(
             "step_results": [output.result],
             "tool_calls": output.tool_calls,
             "sources": output.sources,
-            "contexts": output.contexts,
             "model_calls": output.model_calls,
         }
 

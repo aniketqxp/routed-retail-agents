@@ -46,7 +46,6 @@ class SpecialistOutput(BaseModel):
     tool_calls: list[ToolCallRecord] = []
     model_calls: list[ModelCallRecord] = []
     sources: list[Source] = []
-    contexts: list[str] = []
 
 
 def task_with_prior_results(step: PlanStep, prior: list[StepResult]) -> str:
@@ -102,5 +101,4 @@ async def run_tool_specialist(
         ),
         tool_calls=loop.tool_calls,
         model_calls=[*classifier_calls, *loop.model_calls],
-        contexts=[call.output for call in loop.tool_calls if call.ok],
     )

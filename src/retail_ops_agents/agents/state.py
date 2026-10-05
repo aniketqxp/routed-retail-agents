@@ -53,7 +53,6 @@ class RetailState(TypedDict):
     step_results: Annotated[list[StepResult], accumulate]
     tool_calls: Annotated[list[ToolCallRecord], accumulate]
     sources: Annotated[list[Source], accumulate]
-    contexts: Annotated[list[str], accumulate]
     model_calls: Annotated[list[ModelCallRecord], accumulate]
     answer: str
 

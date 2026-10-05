@@ -27,7 +27,7 @@ async def test_policy_agent_answers_from_retrieved_sections_and_returns_sources(
     assert [(source.source, source.section) for source in output.sources] == [
         ("inventory-and-replenishment.md", "Emergency replenishment")
     ]
-    assert output.contexts == [EMERGENCY_CHUNK.text]
+    assert EMERGENCY_CHUNK.text in output.tool_calls[0].output
     assert EMERGENCY_CHUNK.text in router.requests[0]["messages"][1]["content"]
     assert [call.tool for call in output.tool_calls] == ["search_policies"]
 
@@ -44,7 +44,7 @@ async def test_data_agent_is_offered_only_sql_backed_tools(tmp_path: Path) -> No
     offered = {tool["function"]["name"] for tool in router.requests[0]["tools"]}
     assert offered == {"query_sales", "get_inventory"}
     assert output.result.answer == "Revenue was 9600."
-    assert output.contexts == ['[{"group_key": "all", "units": 120, "revenue": 9600.0}]']
+    assert output.tool_calls[0].output == '[{"group_key": "all", "units": 120, "revenue": 9600.0}]'
 
 
 async def test_supply_agent_is_offered_only_graph_tools(tmp_path: Path) -> None:
@@ -78,7 +78,7 @@ async def test_store_manager_prompt_names_the_callers_store(tmp_path: Path) -> N
 
     assert "store_id='S03'" in router.requests[0]["messages"][0]["content"]
     assert output.tool_calls[0].ok is False
-    assert output.contexts == []
+    assert "access denied" in output.tool_calls[0].output
 
 
 async def test_later_step_receives_findings_of_earlier_steps(tmp_path: Path) -> None:
