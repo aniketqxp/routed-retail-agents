@@ -3,15 +3,15 @@
 One task per commit. Each task lists the requirements it satisfies.
 
 ## Scaffold and tooling
-- [ ] T-01 Project scaffold: `pyproject.toml`, lockfile, package, `Settings` (all)
-- [ ] T-02 Quality tooling: pre-commit config and CI workflow (NFR-04)
-- [ ] T-03 Runtime: Dockerfile, `docker-compose.yml`, Makefile, `.env.example` (NFR-01, NFR-05)
+- [x] T-01 Project scaffold: `pyproject.toml`, lockfile, package, `Settings` (all)
+- [x] T-02 Quality tooling: pre-commit config and CI workflow (NFR-04)
+- [x] T-03 Runtime: Dockerfile, `docker-compose.yml`, Makefile, `.env.example` (NFR-01, NFR-05)
 
 ## Synthetic data and ingestion
-- [ ] T-04 Deterministic data generator and seed CSVs (REQ-21)
-- [ ] T-05 Postgres schema, read-only role, and seed script (REQ-21, REQ-16)
-- [ ] T-06 Neo4j seed script and supply-graph queries (REQ-21, REQ-04)
-- [ ] T-07 Policy documents, Chroma ingestion, and policy search (REQ-21, REQ-02)
+- [x] T-04 Deterministic data generator and seed CSVs (REQ-21)
+- [x] T-05 Postgres schema, read-only role, and seed script (REQ-21, REQ-16)
+- [x] T-06 Neo4j seed script and supply-graph queries (REQ-21, REQ-04)
+- [x] T-07 Policy documents, Chroma ingestion, and policy search (REQ-21, REQ-02)
 
 ## MCP server and tools
 - [ ] T-08 Read-only SQL executor and retail queries (REQ-16, REQ-05)
