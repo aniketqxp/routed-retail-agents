@@ -5,6 +5,10 @@ from pydantic import BaseModel
 
 Role = Literal["analyst", "store_manager"]
 
+# Identity travels in headers set by the API process, never in tool arguments.
+ROLE_HEADER = "x-caller-role"
+STORE_HEADER = "x-caller-store"
+
 ROLES: frozenset[str] = frozenset(get_args(Role))
 TOOLS: frozenset[str] = frozenset(
     {"query_sales", "get_inventory", "get_store_info", "supplier_lookup", "impact_trace"}

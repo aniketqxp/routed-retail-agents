@@ -12,6 +12,8 @@ from pydantic import Field
 
 from retail_ops_agents.config import get_settings
 from retail_ops_agents.guardrails.access import (
+    ROLE_HEADER,
+    STORE_HEADER,
     CallerIdentity,
     ToolAccessDeniedError,
     authorize_tool_call,
@@ -34,9 +36,6 @@ from retail_ops_agents.retrieval.supply_graph import (
 )
 
 logger = logging.getLogger(__name__)
-
-ROLE_HEADER = "x-caller-role"
-STORE_HEADER = "x-caller-store"
 
 StoreId = Annotated[str | None, Field(description="Store id such as S01. Omit for all stores.")]
 Sku = Annotated[str | None, Field(description="Product SKU such as ELEC-1001.")]
