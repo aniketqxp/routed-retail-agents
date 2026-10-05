@@ -14,30 +14,30 @@ One task per commit. Each task lists the requirements it satisfies.
 - [x] T-07 Policy documents, Chroma ingestion, and policy search (REQ-21, REQ-02)
 
 ## MCP server and tools
-- [ ] T-08 Read-only SQL executor and retail queries (REQ-16, REQ-05)
-- [ ] T-09 Role policy for tool calls (REQ-15)
-- [ ] T-10 FastMCP server with five tools and header identity (REQ-05, REQ-15)
+- [x] T-08 Read-only SQL executor and retail queries (REQ-16, REQ-05)
+- [x] T-09 Role policy for tool calls (REQ-15)
+- [x] T-10 FastMCP server with five tools and header identity (REQ-05, REQ-15)
 
 ## Routing
-- [ ] T-11 `models.yaml` schema and LiteLLM router with usage records (REQ-08, REQ-09, NFR-02)
-- [ ] T-12 Complexity classifier (REQ-07)
+- [x] T-11 `models.yaml` schema and LiteLLM router with usage records (REQ-08, REQ-09, NFR-02)
+- [x] T-12 Complexity classifier (REQ-07)
 
 ## Agents and graph
-- [ ] T-13 Graph state, MCP tool loader, and bounded tool loop (REQ-03, REQ-04, REQ-05)
-- [ ] T-14 Specialist agents: policy, data, supply (REQ-02, REQ-03, REQ-04)
-- [ ] T-15 Supervisor, synthesis, and compiled graph with end-to-end test (REQ-01)
-- [ ] T-16 Postgres checkpointer and user profile store (REQ-11, REQ-12)
+- [x] T-13 Graph state, MCP tool loader, and bounded tool loop (REQ-03, REQ-04, REQ-05)
+- [x] T-14 Specialist agents: policy, data, supply (REQ-02, REQ-03, REQ-04)
+- [x] T-15 Supervisor, synthesis, and compiled graph with end-to-end test (REQ-01)
+- [x] T-16 Postgres checkpointer and user profile store (REQ-11, REQ-12)
 
 ## Cache and guardrails
-- [ ] T-17 Redis response cache (REQ-10)
-- [ ] T-18 PII redaction (REQ-13)
-- [ ] T-19 Prompt-injection detector (REQ-14)
+- [x] T-17 Redis response cache (REQ-10)
+- [x] T-18 PII redaction (REQ-13)
+- [x] T-19 Prompt-injection detector (REQ-14)
 
 ## Observability, API, dashboard
-- [ ] T-20 Tracer with Langfuse and JSONL implementations (REQ-17)
-- [ ] T-21 In-process metrics aggregates (REQ-06)
-- [ ] T-22 Chat service turn pipeline (REQ-06, REQ-10, REQ-12, REQ-13, REQ-14)
-- [ ] T-23 FastAPI app: `/chat`, `/threads/{id}`, `/metrics` (REQ-06, REQ-11)
+- [x] T-20 Tracer with Langfuse and JSONL implementations (REQ-17)
+- [x] T-21 In-process metrics aggregates (REQ-06)
+- [x] T-22 Chat service turn pipeline (REQ-06, REQ-10, REQ-12, REQ-13, REQ-14)
+- [x] T-23 FastAPI app: `/chat`, `/threads/{id}`, `/metrics` (REQ-06, REQ-11)
 - [ ] T-24 Streamlit dashboard (REQ-20)
 
 ## Evaluation
