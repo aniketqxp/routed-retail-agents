@@ -43,6 +43,8 @@ synthetic. Acceptance criteria use EARS form.
 - WHEN `POST /chat` receives `thread_id`, `role`, `message`, THE SYSTEM SHALL
   return the answer with agent path, tools called, models used, sources,
   latency, token count, estimated cost, cache-hit flag, and blocked flag.
+- WHEN a request has no `role` and no stored profile supplies one, THE
+  SYSTEM SHALL reject it with HTTP 422.
 - WHEN `GET /threads/{id}` is called, THE SYSTEM SHALL return the stored
   messages of that thread, or 404 if the thread does not exist.
 - WHEN `GET /metrics` is called, THE SYSTEM SHALL return request, cache,
@@ -106,6 +108,8 @@ synthetic. Acceptance criteria use EARS form.
   request without calling an agent.
 - WHEN an input contains weaker injection signals but no pattern match, THE
   SYSTEM SHALL ask the small model for a verdict and refuse on `injection`.
+- WHEN the small-model check cannot be completed, THE SYSTEM SHALL refuse
+  the request.
 - WHEN a request is refused, THE SYSTEM SHALL return a clear refusal with a
   reason code and log the event.
 
