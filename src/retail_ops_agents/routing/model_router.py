@@ -42,6 +42,12 @@ class ModelReply(BaseModel):
     message: Message
     record: ModelCallRecord
 
+    def json_content(self) -> Any:
+        """Decode the content as JSON. Raises json.JSONDecodeError."""
+        # Some providers wrap JSON in a code fence even in JSON mode.
+        body = self.content.strip().removeprefix("```json").removeprefix("```")
+        return json.loads(body.removesuffix("```"))
+
 
 class ModelCallError(Exception):
     """Every model configured for the group failed or none is configured."""

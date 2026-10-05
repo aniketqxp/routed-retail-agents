@@ -58,12 +58,6 @@ class PlanOutcome(BaseModel):
     model_calls: list[ModelCallRecord]
 
 
-def _parse_plan(content: str) -> Plan:
-    # Some providers wrap JSON in a code fence even in JSON mode.
-    body = content.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
-    return Plan.model_validate(json.loads(body))
-
-
 def _chat_history(messages: list[AnyMessage], window: int) -> list[Message]:
     return [
         {
@@ -91,7 +85,7 @@ async def plan_turn(deps: AgentDeps, messages: list[AnyMessage], turn: TurnConte
             observation.record(output=reply.content, usage=reply.record)
         records.append(reply.record)
         try:
-            return PlanOutcome(plan=_parse_plan(reply.content), model_calls=records)
+            return PlanOutcome(plan=Plan.model_validate(reply.json_content()), model_calls=records)
         except (json.JSONDecodeError, ValidationError) as error:
             logger.warning("supervisor plan rejected on %s attempt: %s", attempt, error)
             request = [
