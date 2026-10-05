@@ -69,11 +69,14 @@ ignore = ["S101"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
+explicit_package_bases = true
+mypy_path = ["src", "."]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 markers = ["integration: needs running Postgres, Neo4j, Redis, or MCP server"]
 addopts = "-m 'not integration'"

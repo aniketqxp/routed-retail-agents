@@ -1,0 +1,13 @@
+sku,name,category,unit_price,safety_stock
+ELEC-1001,Wireless Earbuds,electronics,79.99,40
+ELEC-1002,Bluetooth Speaker,electronics,59.99,30
+ELEC-1003,4K Streaming Stick,electronics,49.99,30
+APP-2001,Rain Shell Jacket,apparel,129.00,25
+APP-2002,Merino Base Layer,apparel,69.00,30
+APP-2003,Trail Running Shoes,apparel,139.00,20
+HOME-3001,Cast Iron Skillet,home,44.50,20
+HOME-3002,Pour-Over Coffee Kit,home,38.00,25
+HOME-3003,LED Desk Lamp,home,32.00,25
+OUT-4001,Two-Person Tent,outdoor,219.00,10
+OUT-4002,Insulated Water Bottle,outdoor,27.00,50
+OUT-4003,Trekking Poles,outdoor,64.00,15

@@ -1,0 +1,7 @@
+store_id,name,city,region,opened_on,floor_area_sqm
+S01,Toronto Downtown,Toronto,Ontario,2015-03-14,1850
+S02,Ottawa Rideau,Ottawa,Ontario,2017-06-02,1400
+S03,Montreal Centre,Montreal,Quebec,2016-09-20,1650
+S04,Vancouver Harbour,Vancouver,British Columbia,2018-04-11,1720
+S05,Calgary North,Calgary,Alberta,2019-10-05,1500
+S06,Mississauga West,Mississauga,Ontario,2021-05-27,1200
