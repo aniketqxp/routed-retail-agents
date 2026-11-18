@@ -1,0 +1,170 @@
+# Labelled queries for the retrieval benchmark (vector-only versus hybrid).
+# Labels were written from data/policies/*.md before any benchmark run.
+#
+# kind: keyword    the query reuses a distinctive term, name, or number from the
+#                  governing section.
+#       paraphrase the query describes the situation in other words, with little
+#                  vocabulary in common with the section.
+# relevant: the (source, section) chunks that answer the query.
+
+- id: K01
+  kind: keyword
+  query: Trailhead Rewards points expiry
+  relevant: [{source: promotions-and-loyalty.md, section: Trailhead Rewards points}]
+- id: K02
+  kind: keyword
+  query: Northwind Protect cost
+  relevant: [{source: warranty-and-repairs.md, section: Northwind Protect extended plan}]
+- id: K03
+  kind: keyword
+  query: 15 percent restocking fee
+  relevant: [{source: returns-and-refunds.md, section: Opened electronics}]
+- id: K04
+  kind: keyword
+  query: keyholder on the floor
+  relevant: [{source: store-operations.md, section: Minimum staffing}]
+- id: K05
+  kind: keyword
+  query: 23 kilograms lift assist
+  relevant: [{source: health-safety-and-recalls.md, section: Stockroom safety}]
+- id: K06
+  kind: keyword
+  query: rain check
+  relevant: [{source: supplier-delay-response.md, section: Sole-source products}]
+- id: K07
+  kind: keyword
+  query: till variance above 25 dollars
+  relevant: [{source: store-operations.md, section: Cash handling}]
+- id: K08
+  kind: keyword
+  query: quarantine bin for recalled units
+  relevant: [{source: health-safety-and-recalls.md, section: Product recalls}]
+- id: K09
+  kind: keyword
+  query: cycle count variance 2 percent
+  relevant: [{source: inventory-and-replenishment.md, section: Cycle counts}]
+- id: K10
+  kind: keyword
+  query: markdown after 90 days
+  relevant: [{source: pricing-and-price-match.md, section: Markdown schedule}]
+- id: K11
+  kind: keyword
+  query: express shipping flat rate
+  relevant: [{source: shipping-and-order-fulfillment.md, section: Shipping options}]
+- id: K12
+  kind: keyword
+  query: coupon stacking with the employee discount
+  relevant: [{source: promotions-and-loyalty.md, section: Coupon stacking}]
+- id: K13
+  kind: keyword
+  query: inter-store transfer 150 percent
+  relevant: [{source: inventory-and-replenishment.md, section: Inter-store transfers}]
+- id: K14
+  kind: keyword
+  query: privacy office within 24 hours
+  relevant: [{source: data-privacy-and-customer-information.md, section: Privacy incidents}]
+- id: K15
+  kind: keyword
+  query: no tracking update for 10 business days
+  relevant: [{source: shipping-and-order-fulfillment.md, section: Damaged or lost shipments}]
+- id: K16
+  kind: keyword
+  query: critical delay severity tier
+  relevant: [{source: supplier-delay-response.md, section: Delay severity tiers}]
+- id: K17
+  kind: keyword
+  query: marketplace sellers price match
+  relevant: [{source: pricing-and-price-match.md, section: Price match}]
+- id: K18
+  kind: keyword
+  query: earbuds in-ear hygiene
+  relevant: [{source: returns-and-refunds.md, section: Opened electronics}]
+- id: K19
+  kind: keyword
+  query: government photo identification
+  relevant: [{source: returns-and-refunds.md, section: Returns without a receipt}]
+- id: K20
+  kind: keyword
+  query: repair centre turnaround
+  relevant: [{source: warranty-and-repairs.md, section: Repair turnaround}]
+
+- id: P01
+  kind: paraphrase
+  query: can I give my sister my staff discount
+  relevant: [{source: promotions-and-loyalty.md, section: Employee discount}]
+- id: P02
+  kind: paraphrase
+  query: a shopper slipped and hurt their back in an aisle, what do I do
+  relevant: [{source: health-safety-and-recalls.md, section: Incident reporting}]
+- id: P03
+  kind: paraphrase
+  query: my shop is almost out of something, can we get stock faster than the weekly order
+  relevant: [{source: inventory-and-replenishment.md, section: Emergency replenishment}]
+- id: P04
+  kind: paraphrase
+  query: how long do we keep records of what shoppers bought
+  relevant: [{source: data-privacy-and-customer-information.md, section: Retention}]
+- id: P05
+  kind: paraphrase
+  query: a shop down the street sells the same tent for less
+  relevant: [{source: pricing-and-price-match.md, section: Price match}]
+- id: P06
+  kind: paraphrase
+  query: someone wants their money back for boots they wore once
+  relevant: [{source: returns-and-refunds.md, section: Apparel and footwear}]
+- id: P07
+  kind: paraphrase
+  query: what time do we unlock the doors at the weekend
+  relevant: [{source: store-operations.md, section: Opening hours}]
+- id: P08
+  kind: paraphrase
+  query: the jacket I bought last week is cheaper now, can I get some money back
+  relevant: [{source: pricing-and-price-match.md, section: Price adjustments}]
+- id: P09
+  kind: paraphrase
+  query: the sticker on the shelf is lower than what the checkout charged
+  relevant: [{source: promotions-and-loyalty.md, section: Promotional pricing errors}]
+- id: P10
+  kind: paraphrase
+  query: can I ring the vendor myself about the late delivery
+  relevant: [{source: supplier-delay-response.md, section: Ownership}]
+- id: P11
+  kind: paraphrase
+  query: the headlamp stopped working after a week, can I swap it
+  relevant: [{source: warranty-and-repairs.md, section: In-store exchange for defects}]
+- id: P12
+  kind: paraphrase
+  query: how long will you hang on to a web order I have not collected
+  relevant: [{source: shipping-and-order-fulfillment.md, section: Pickup in store}]
+- id: P13
+  kind: paraphrase
+  query: is dropping my phone in a lake covered
+  relevant: [{source: warranty-and-repairs.md, section: Manufacturer warranty}]
+- id: P14
+  kind: paraphrase
+  query: as a branch manager, can I look at figures for other branches
+  relevant: [{source: data-privacy-and-customer-information.md, section: Access by role}]
+- id: P15
+  kind: paraphrase
+  query: can we borrow units from a nearby shop that has too many
+  relevant: [{source: inventory-and-replenishment.md, section: Inter-store transfers}]
+- id: P16
+  kind: paraphrase
+  query: which day does the automatic weekly restock go out and how much does it top up
+  relevant: [{source: inventory-and-replenishment.md, section: Standard replenishment}]
+- id: P17
+  kind: paraphrase
+  query: a caller read out their card details, should I paste them into the ticket
+  relevant: [{source: data-privacy-and-customer-information.md, section: Customer data in operational tools}]
+- id: P18
+  kind: paraphrase
+  query: how fast must a dangerous item come off the shelves
+  relevant: [{source: health-safety-and-recalls.md, section: Product recalls}]
+- id: P19
+  kind: paraphrase
+  query: can a manager knock a bit off a box that arrived scuffed
+  relevant: [{source: pricing-and-price-match.md, section: Manager discretionary discounts}]
+- id: P20
+  kind: paraphrase
+  query: do branches get told when a vendor shipment is running late
+  relevant: [{source: supplier-delay-response.md, section: Store notification}]
