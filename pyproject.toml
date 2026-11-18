@@ -4,12 +4,13 @@ version = "0.1.0"
 description = "Multi-agent retail operations assistant with model routing, MCP tools, guardrails, and evaluation."
 requires-python = ">=3.11,<3.12"
 dependencies = [
-    "chromadb>=1.5,<2",
     "fastapi>=0.142,<1",
     "fastmcp>=3.4,<4",
     "httpx>=0.28,<1",
     "langchain-core>=1.6,<2",
+    "langchain-huggingface>=1.2,<2",
     "langchain-mcp-adapters>=0.3.2,<0.4",
+    "langchain-weaviate>=0.0.8,<0.1",
     "langfuse>=4.17,<5",
     "langgraph>=1.2,<2",
     "langgraph-checkpoint-postgres>=3.1,<4",
@@ -25,6 +26,7 @@ dependencies = [
     "streamlit>=1.65,<2",
     "torch>=2.6,<3",
     "uvicorn>=0.54,<1",
+    "weaviate-client>=4.24,<5",
 ]
 
 [dependency-groups]

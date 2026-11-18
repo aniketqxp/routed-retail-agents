@@ -14,7 +14,10 @@ x-app: &app
     MCP_SERVER_URL: http://mcp:8001/mcp
     MCP_BIND_HOST: 0.0.0.0
     API_URL: http://api:8000
-    CHROMA_PATH: /var/lib/chroma
+    WEAVIATE_HOST: weaviate
+    # Container ports; WEAVIATE_*_PORT in .env only moves the host side.
+    WEAVIATE_HTTP_PORT: "8080"
+    WEAVIATE_GRPC_PORT: "50051"
 
 services:
   postgres:
@@ -48,6 +51,25 @@ services:
       timeout: 5s
       retries: 30
 
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.40.5
+    environment:
+      # Embeddings come from the application, so no vectorizer module is loaded.
+      DEFAULT_VECTORIZER_MODULE: none
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      CLUSTER_HOSTNAME: node1
+    ports:
+      - "${WEAVIATE_HTTP_PORT:-8080}:8080"
+      - "${WEAVIATE_GRPC_PORT:-50051}:50051"
+    volumes:
+      - weaviate-data:/var/lib/weaviate
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:8080/v1/.well-known/ready || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
   redis:
     image: redis:7-alpine
     ports:
@@ -64,12 +86,12 @@ services:
       - sh
       - -c
       - python scripts/seed_postgres.py && python scripts/seed_neo4j.py && python scripts/ingest_policies.py
-    volumes:
-      - chroma-data:/var/lib/chroma
     depends_on:
       postgres:
         condition: service_healthy
       neo4j:
+        condition: service_healthy
+      weaviate:
         condition: service_healthy
 
   mcp:
@@ -92,7 +114,6 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
-      - chroma-data:/var/lib/chroma
       - ./results:/app/results
       - ./traces:/app/traces
     depends_on:
@@ -120,4 +141,4 @@ services:
 volumes:
   postgres-data:
   neo4j-data:
-  chroma-data:
+  weaviate-data:

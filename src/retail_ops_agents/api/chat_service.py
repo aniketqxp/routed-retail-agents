@@ -25,7 +25,7 @@ from retail_ops_agents.memory.checkpointer import open_checkpointer
 from retail_ops_agents.memory.user_profiles import UserProfileStore, open_user_profiles
 from retail_ops_agents.observability.metrics import TurnMetrics
 from retail_ops_agents.observability.tracing import Tracer, build_tracer
-from retail_ops_agents.retrieval.policy_index import PolicyIndex
+from retail_ops_agents.retrieval.policy_index import PolicyIndex, connect_weaviate
 from retail_ops_agents.routing.complexity import ComplexityClassifier
 from retail_ops_agents.routing.model_config import load_models_config
 from retail_ops_agents.routing.model_router import ModelCallError, ModelRouter
@@ -204,10 +204,11 @@ def _elapsed_ms(started: float) -> float:
 
 @asynccontextmanager
 async def open_chat_service(settings: Settings) -> AsyncIterator[ChatService]:
-    """Connect to Postgres, Redis, Chroma, and the tracer, and assemble the chat service."""
+    """Connect to Postgres, Redis, Weaviate, and the tracer, and assemble the chat service."""
     router = ModelRouter(load_models_config(settings.models_config_path), settings)
     tracer = build_tracer(settings)
-    index = PolicyIndex(settings.chroma_path, settings.embedding_model)
+    weaviate_client = connect_weaviate(settings)
+    index = PolicyIndex(weaviate_client, settings.embedding_model, settings.retrieval_alpha)
     deps = AgentDeps(
         router=router,
         classifier=ComplexityClassifier(router),
@@ -235,4 +236,5 @@ async def open_chat_service(settings: Settings) -> AsyncIterator[ChatService]:
             )
     finally:
         await redis.aclose()
+        weaviate_client.close()
         tracer.close()

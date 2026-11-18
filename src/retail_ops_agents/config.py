@@ -23,15 +23,19 @@ class Settings(BaseSettings):
     mcp_bind_host: str = "127.0.0.1"
     mcp_port: int = 8001
     api_url: str = "http://localhost:8000"
+    weaviate_host: str = "localhost"
+    weaviate_http_port: int = 8080
+    weaviate_grpc_port: int = 50051
 
     data_dir: Path = Path("data")
     results_dir: Path = Path("results")
     traces_dir: Path = Path("traces")
-    chroma_path: Path = Path(".chroma")
     models_config_path: Path = Path("models.yaml")
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     retrieval_top_k: int = 4
+    # Hybrid blend for policy search: 1.0 is vector only, 0.0 is BM25 only.
+    retrieval_alpha: float = 0.5
     routing_mode: RoutingMode = "routed"
     max_tool_iterations: int = 4
     history_window: int = 6
