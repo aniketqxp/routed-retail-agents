@@ -82,6 +82,12 @@ Tradeoff: no fastmcp 4 features until the adapter supports mcp 2.
 
 ## 14. Repository layout additions
 Context: the layout was specified up front.
-Choice: added `Dockerfile` and `.dockerignore` (compose builds one application image), `tests/scripted_router.py`, `tests/agent_fakes.py`, and `tests/chat_fakes.py` (test doubles used by several test modules), and `data/golden_set.yaml`.
+Choice: added `Dockerfile` and `.dockerignore` (compose builds one application image), `tests/scripted_router.py`, `tests/agent_fakes.py`, and `tests/chat_fakes.py` (test doubles used by several test modules), `data/golden_set.yaml`, and `data/retrieval_queries.yaml`.
 Alternative: build the image inline in compose; repeat the doubles per test module.
-Tradeoff: six files outside the given tree.
+Tradeoff: seven files outside the given tree.
+
+## 15. Weaviate with vector-only ranking by default
+Context: policy retrieval moved from Chroma to Weaviate through langchain-weaviate, whose `similarity_search` always runs a hybrid query; 40 self-labelled queries (20 keyword, 20 paraphrase) over 42 chunks, top 4, alpha fixed before the run.
+Choice: `retrieval_alpha = 1.0`. Vector-only: hit@1 0.825, recall@4 0.950, MRR 0.875. Hybrid alpha 0.5: 0.700, 0.900, 0.769. BM25: 0.675, 0.725, 0.696. p50 latency 63 ms in all three.
+Alternative: hybrid at 0.5. It won keyword queries 20/20 vs 19/20 hit@1 but lost paraphrases 8/20 vs 14/20 (8 vector-only wins, 2 hybrid-only).
+Tradeoff: one exact-term query ranks second instead of first. The set is small, written by one person, and no other alpha was tried, so a held-out set is needed before tuning.

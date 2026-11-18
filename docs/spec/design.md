@@ -21,7 +21,7 @@ agents -- ModelRouter (LiteLLM Router, models.yaml) --> Groq / Gemini / Ollama
 agents -- langchain-mcp-adapters --> MCP server (FastMCP, HTTP)
                                          |-- Postgres (read-only role)
                                          |-- Neo4j
-policy_agent -- PolicyIndex --> Chroma (sentence-transformers)
+policy_agent -- PolicyIndex --> Weaviate (hybrid, sentence-transformers vectors)
 every step  -- Tracer --> Langfuse | traces/*.jsonl
 ```
 
@@ -49,7 +49,7 @@ Processes (docker compose): `postgres`, `neo4j`, `redis`, `seed` (one-shot),
 | `mcp_server/retail_queries.py` | Three parameterized SQL queries and result models | 05 |
 | `mcp_server/server.py` | FastMCP tool definitions, identity, authorization | 05, 15 |
 | `retrieval/policy_chunks.py` | Split policy documents on level-2 headings | 02 |
-| `retrieval/policy_index.py` | Embed and search policy chunks in Chroma | 02 |
+| `retrieval/policy_index.py` | Index and hybrid-search policy chunks in Weaviate via langchain-weaviate | 02 |
 | `retrieval/supply_graph.py` | Cypher queries for supplier lookup and impact trace | 04 |
 | `memory/checkpointer.py` | Open the Postgres checkpointer | 11 |
 | `memory/user_profiles.py` | Read, merge, and write user profiles | 12 |
@@ -64,6 +64,7 @@ Processes (docker compose): `postgres`, `neo4j`, `redis`, `seed` (one-shot),
 | `evaluation/metrics.py` | Tool-call accuracy, completion, percentiles, aggregation | 18 |
 | `evaluation/runner.py` | Run both modes, replay pass, write results | 18, 19 |
 | `evaluation/report.py` | Render `summary.md`, write both result files | 19 |
+| `evaluation/retrieval_benchmark.py` | Score vector-only, hybrid, and BM25 retrieval on labelled queries | 22 |
 | `api/schemas.py` | Request and response models | 06 |
 | `api/chat_service.py` | Turn pipeline (steps 1 to 7 above) and its wiring | 06, 10, 12, 13, 14 |
 | `api/app.py` | FastAPI routes, error mapping, lifespan | 06 |
@@ -88,8 +89,10 @@ Graph (Neo4j):
 - `(Product)-[:STOCKED_AT {on_hand}]->(Store {store_id, name, city})`
 - `(Supplier)-[:LOCATED_IN]->(Region {name})`
 
-Vector (Chroma collection `policies`): one record per chunk with metadata
-`{source, section}`; chunks are split on level-2 headings.
+Vector (Weaviate collection `PolicyChunk`, no server-side vectorizer): one object
+per chunk with properties `{text, source, section}` and a MiniLM vector computed
+in the application; chunks are split on level-2 headings. `source` and `section`
+use field tokenization and are excluded from BM25 (`query_properties=["text"]`).
 
 Graph state (`agents/state.py`):
 
@@ -147,8 +150,12 @@ retry: {num_retries, timeout_seconds, cooldown_seconds}
   `store_manager` is confined to.
 - `run_readonly_query(pool, sql, params) -> list[dict]`; raises
   `WriteAttemptError` on anything but a single `SELECT`.
-- `PolicyIndex.search(query, k) -> list[PolicyChunk]`;
-  `PolicyIndex.rebuild(chunks)`; `load_policy_chunks(policy_dir)`.
+- `connect_weaviate(settings) -> WeaviateClient`;
+  `PolicyIndex(client, embedding_model, alpha)`;
+  `PolicyIndex.search(query, k, alpha=None) -> list[PolicyChunk]` (alpha defaults to
+  `retrieval_alpha`; `WeaviateVectorStore.similarity_search` always issues a hybrid
+  query, so vector-only is alpha 1.0); `PolicyIndex.rebuild(chunks)`;
+  `load_policy_chunks(policy_dir)`.
 - `ResponseCache.get(key) / set(key, payload) / clear()`; `cache_key(message,
   role, store_id, mode) -> str`.
 - `UserProfileStore.resolve(user_id, *, role, store_id, response_style) ->
@@ -187,7 +194,7 @@ and what is the policy for emergency replenishment?"
 5. `data_agent` (tier `small`) calls `get_inventory(store_id="S03",
    below_safety_stock=true)` through MCP. The server reads the identity
    headers, `authorize_tool_call` passes, the query runs read-only.
-6. `policy_agent` retrieves 4 chunks from Chroma and answers with sources.
+6. `policy_agent` retrieves 4 chunks from Weaviate (hybrid) and answers with sources.
 7. `finalize` calls `synthesize` (tier `large`, two step results) to merge
    both answers. With one step result it returns that answer unchanged.
 8. Output PII redaction; response cached; metrics updated; trace flushed.
@@ -252,11 +259,27 @@ latency, tokens, and cost. A case whose judge call failed is excluded from
 the judged means and counted as unjudged. The judge runs on the `judge`
 group, which leads with a different model family from the `large` tier.
 
+### Retrieval benchmark
+
+`data/retrieval_queries.yaml` holds 40 labelled queries: 20 `keyword` (reusing a
+distinctive term or number from the governing section) and 20 `paraphrase`
+(describing the situation in other words). Labels were written before the first
+run and are validated against the chunk list on load.
+
+`python -m retail_ops_agents.evaluation.retrieval_benchmark` rebuilds the index,
+warms each mode once, then runs every query in three fixed modes, interleaved per
+query, five timed runs each: `vector` (alpha 1.0), `hybrid` (alpha 0.5), `bm25`
+(alpha 0.0). Alpha values are fixed in code, not tuned on the set. Metrics are
+hit@1, recall@k, and MRR@k at k = `retrieval_top_k`, overall and per kind, and
+p50/p95 latency of `PolicyIndex.search` (query embedding plus one Weaviate query).
+Results go to `results/retrieval_benchmark.json` and `.md`; the default
+`retrieval_alpha` (1.0) follows from them (DECISIONS.md 15).
+
 ## Testing strategy
 
 Unit tests run without services: models are replaced by a scripted router,
 MCP tools by in-process fakes, Redis by `fakeredis`, the checkpointer by
 `InMemorySaver`. `tests/scripted_router.py`, `tests/agent_fakes.py`, and
 `tests/chat_fakes.py` hold the scripted router, the fake tools and index, and
-the assembled fake chat service. Tests that need Postgres, Neo4j, or the MCP server over
+the assembled fake chat service. Tests that need Postgres, Neo4j, Weaviate, or the MCP server over
 HTTP are marked `integration`.

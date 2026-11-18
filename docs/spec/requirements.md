@@ -18,7 +18,11 @@ synthetic. Acceptance criteria use EARS form.
 
 ### REQ-02 Policy agent (RAG)
 - WHEN the policy agent receives a task, THE SYSTEM SHALL retrieve the top-k
-  policy chunks from Chroma and answer only from them.
+  policy chunks from Weaviate through LangChain's Weaviate vector store and
+  answer only from them.
+- THE SYSTEM SHALL rank policy chunks by hybrid search (BM25 and vector) with
+  a configurable blend `retrieval_alpha`, where 1.0 is vector only and 0.0 is
+  BM25 only; the default is set from the REQ-22 benchmark.
 - WHEN the policy agent answers, THE SYSTEM SHALL return the source document
   and section of every chunk used as context.
 
@@ -158,7 +162,17 @@ synthetic. Acceptance criteria use EARS form.
 
 ### REQ-21 Synthetic data
 - THE SYSTEM SHALL generate all relational and graph seed data from a
-  deterministic script, and load Postgres, Neo4j, and Chroma from it.
+  deterministic script, and load Postgres, Neo4j, and Weaviate from it.
+
+### REQ-22 Retrieval benchmark
+- THE SYSTEM SHALL provide a labelled policy query set in which every query is
+  tagged keyword or paraphrase and names the chunks that answer it.
+- WHEN the retrieval benchmark runs, THE SYSTEM SHALL score vector-only, hybrid,
+  and BM25-only retrieval on that set with hit@1, recall@k, MRR@k, and p50/p95
+  latency, overall and per query kind, and write `results/retrieval_benchmark.json`
+  and `results/retrieval_benchmark.md`.
+- IF a label names a source and section that is not in the policy corpus, THEN
+  THE SYSTEM SHALL fail loading the query set.
 
 ## Non-functional
 

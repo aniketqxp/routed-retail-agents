@@ -45,6 +45,11 @@ One task per commit. Each task lists the requirements it satisfies.
 - [x] T-26 Deterministic metrics and LLM judges (REQ-18)
 - [x] T-27 Evaluation runner, baseline comparison, and report (REQ-18, REQ-19, NFR-02)
 
+## Retrieval
+- [x] T-31 Weaviate policy index with hybrid search via langchain-weaviate (REQ-02, REQ-21)
+- [x] T-32 Labelled retrieval query set (REQ-22)
+- [x] T-33 Retrieval benchmark: vector-only vs hybrid vs BM25 (REQ-22)
+
 ## Wrap-up
 - [ ] T-28 Verify model IDs against provider APIs and record results (REQ-08)
 - [ ] T-29 Run evaluation and commit results (REQ-19)
