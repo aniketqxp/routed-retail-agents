@@ -50,9 +50,9 @@ def index(client: WeaviateClient) -> PolicyIndex:
         (QUERIES[2], "supplier-delay-response.md", "Sole-source products"),
     ],
 )
-@pytest.mark.parametrize("alpha", [None, 1.0])
+@pytest.mark.parametrize("alpha", [0.5, 1.0])
 def test_search_ranks_the_governing_section_in_the_top_results(
-    index: PolicyIndex, query: str, source: str, section: str, alpha: float | None
+    index: PolicyIndex, query: str, source: str, section: str, alpha: float
 ) -> None:
     """REQ-02: hybrid and vector-only retrieval surface the section that answers the question."""
     hits = index.search(query, k=4, alpha=alpha)

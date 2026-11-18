@@ -34,8 +34,9 @@ class Settings(BaseSettings):
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     retrieval_top_k: int = 4
-    # Hybrid blend for policy search: 1.0 is vector only, 0.0 is BM25 only.
-    retrieval_alpha: float = 0.5
+    # Hybrid blend for policy search: 1.0 is vector only, 0.0 is BM25 only. Vector only
+    # scored higher than alpha 0.5 on data/retrieval_queries.yaml (DECISIONS.md).
+    retrieval_alpha: float = 1.0
     routing_mode: RoutingMode = "routed"
     max_tool_iterations: int = 4
     history_window: int = 6
