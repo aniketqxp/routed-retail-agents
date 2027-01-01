@@ -17,5 +17,3 @@ A retail operations assistant: several agents answer questions about stock, sale
 
 - 2026-12-31: Design choices and their tradeoffs are in `DECISIONS.md`.
 
-## Tried, not kept
-
