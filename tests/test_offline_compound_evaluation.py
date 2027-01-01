@@ -12,6 +12,7 @@ from typing import Any, cast
 
 import pytest
 from fastmcp import Client
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool, StructuredTool
 from neo4j import AsyncDriver
 from psycopg_pool import AsyncConnectionPool
@@ -90,7 +91,7 @@ class SQLitePool:
         return self.rows
 
 
-def config() -> dict[str, Any]:
+def config() -> RunnableConfig:
     turn = TurnContext(
         identity=CallerIdentity(role="store_manager", store_id="S03"), mode="baseline"
     )
